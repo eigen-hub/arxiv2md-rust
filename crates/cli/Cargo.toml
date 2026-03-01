@@ -1,0 +1,13 @@
+[package]
+name = "arxiv2md"
+description = "CLI tool to convert arXiv papers to Markdown"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+arxiv2md-core = { path = "../core" }
+clap.workspace = true
+tokio.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true

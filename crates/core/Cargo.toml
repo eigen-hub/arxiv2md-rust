@@ -1,0 +1,23 @@
+[package]
+name = "arxiv2md-core"
+description = "High-performance arXiv HTML to Markdown converter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+scraper.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+uuid.workspace = true
+dotenvy.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+url.workspace = true
+shellexpand.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

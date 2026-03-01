@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+# HTML parsing
+scraper = "0.22"
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+# HTTP client
+reqwest = { version = "0.12", features = ["rustls-tls"], default-features = false }
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Regex
+regex = "1"
+# UUID
+uuid = { version = "1", features = ["v4", "serde"] }
+# CLI
+clap = { version = "4", features = ["derive"] }
+# Env
+dotenvy = "0.15"
+# Error handling
+thiserror = "2"
+anyhow = "1"
+# URL parsing
+url = "2"
+shellexpand = "3"
