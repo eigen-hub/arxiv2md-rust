@@ -15,6 +15,8 @@ static SEL_ARTICLE_ANY: LazyLock<Selector> =
     LazyLock::new(|| Selector::parse("article").unwrap());
 static SEL_TITLE: LazyLock<Selector> =
     LazyLock::new(|| Selector::parse("h1.ltx_title").unwrap());
+static SEL_TITLE_TAG: LazyLock<Selector> =
+    LazyLock::new(|| Selector::parse("title").unwrap());
 static SEL_AUTHORS_DIV: LazyLock<Selector> =
     LazyLock::new(|| Selector::parse("div.ltx_authors").unwrap());
 static SEL_AUTHOR_BOLD: LazyLock<Selector> =
@@ -33,6 +35,8 @@ static SEL_SECTION: LazyLock<Selector> =
 
 static EMAIL_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^[\w.+\-]+@[\w.\-]+\.\w+$").unwrap());
+static MULTI_SPACE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\s+").unwrap());
 
 const SKIP_KEYWORDS: &[&str] = &[
     "footnotemark:",
@@ -70,7 +74,7 @@ fn extract_title(doc: &Html) -> Option<String> {
         .next()
         .map(|el| clean_text(&el.text().collect::<Vec<_>>().join(" ")))
         .or_else(|| {
-            doc.select(&Selector::parse("title").unwrap())
+            doc.select(&SEL_TITLE_TAG)
                 .next()
                 .map(|el| clean_text(&el.text().collect::<Vec<_>>().join(" ")))
         })
@@ -224,7 +228,7 @@ fn extract_sections(doc: &Html) -> Vec<SectionNode> {
         // Pop stack until parent level
         while let Some(top) = stack.last() {
             if top.level >= level {
-                let popped = stack.pop().unwrap();
+                let Some(popped) = stack.pop() else { break; };
                 if let Some(parent) = stack.last_mut() {
                     parent.children.push(popped);
                 } else {
@@ -344,8 +348,7 @@ fn has_ancestor_class(el: ElementRef, class: &str) -> bool {
 }
 
 fn clean_text(s: &str) -> String {
-    let re = Regex::new(r"\s+").unwrap();
-    re.replace_all(s.trim(), " ").to_string()
+    MULTI_SPACE_RE.replace_all(s.trim(), " ").to_string()
 }
 
 #[cfg(test)]
@@ -382,6 +385,10 @@ mod tests {
         assert_eq!(parsed.r#abstract.as_deref(), Some("Abstract text."));
         assert_eq!(parsed.sections.len(), 1);
         assert_eq!(parsed.sections[0].title, "1 Intro");
-        assert!(parsed.sections[0].html.as_ref().unwrap().contains("Intro text."));
+        assert!(
+            parsed.sections[0].html.as_ref().is_some_and(|h| h.contains("Intro text.")),
+            "should contain Intro text: {:?}",
+            parsed.sections[0].html
+        );
     }
 }

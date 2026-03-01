@@ -136,7 +136,7 @@ fn normalize_id(value: &str) -> Result<(String, Option<String>), QueryError> {
         .captures(value)
         .ok_or_else(|| QueryError::UnrecognizedId(value.to_string()))?;
 
-    let base = caps.name("base").unwrap().as_str();
+    let base = caps.name("base").ok_or_else(|| QueryError::UnrecognizedId(value.to_string()))?.as_str();
     let version = caps.name("version").map(|v| format!("v{}", v.as_str()));
     let normalized = match &version {
         Some(v) => format!("{base}{v}"),
